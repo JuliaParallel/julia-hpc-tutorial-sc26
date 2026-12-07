@@ -96,7 +96,7 @@ The heatmap shows the time of each configuration (lower is better).
 
 *1. Which combinations of storage and compute precision stay within the tolerance of $10^{-6}$?*
 
-**Within the tolerance.** Only the configurations with 32-bit storage *and* 32-bit compute. `Float32` has a relative precision of about $10^{-7}$, `Float16` of about $10^{-3}$: as soon as either the storage or the arithmetic uses 16 bits, the error grows by several orders of magnitude, well above $10^{-6}$.
+**Within the tolerance.** Only the configurations with 32- or 64-bit storage *and* 32- or 64-bit compute (64-bit only if your GPU supports it). `Float64` has a relative precision of about $10^{-16}$, `Float32` of about $10^{-7}$ and `Float16` of about $10^{-3}$: as soon as either the storage or the arithmetic uses 16 bits, the error grows by several orders of magnitude, well above $10^{-6}$.
 
 *2. Are the 16-bit configurations faster than the 32-bit ones on your GPU? Why could this differ between GPUs?*
 

@@ -96,11 +96,11 @@ The heatmap shows the time of each configuration (lower is better).
 
 *1. Which combinations of storage and compute precision stay within the tolerance of $10^{-6}$?*
 
-**Within the tolerance.** Only the configurations with 32- or 64-bit storage *and* 32- or 64-bit compute (64-bit only if your GPU supports it). `Float64` has a relative precision of about $10^{-16}$, `Float32` of about $10^{-7}$ and `Float16` of about $10^{-3}$: as soon as either the storage or the arithmetic uses 16 bits, the error grows by several orders of magnitude, well above $10^{-6}$.
+**Within the tolerance.** Only the configurations with 32- or 64-bit storage *and* 32- or 64-bit compute (64-bit only if your GPU supports it). `Float64` has a relative precision of about $10^{-16}$, `Float32` of about $10^{-7}$, `Float16` of about $10^{-3}$ and `BFloat16` of about $10^{-2}$: as soon as either the storage or the arithmetic uses a 16-bit type, the error grows by several orders of magnitude, well above $10^{-6}$.
 
 *2. Are the 16-bit configurations faster than the 32-bit ones on your GPU? Why could this differ between GPUs?*
 
-**Are 16-bit configurations faster?** This depends on the GPU. 16-bit storage halves the data that is moved, which helps a memory-bound kernel such as this one (see Exercise 4.4). 16-bit arithmetic is faster on GPUs with fast `Float16` units, but on others it is no faster, or even slower because of the conversions between precisions. And when the kernel is small, the launch overhead and occupancy matter more than the precision.
+**Are 16-bit configurations faster?** This depends on the GPU. 16-bit storage halves the data that is moved, which helps a memory-bound kernel such as this one (see Exercise 4.4). 16-bit arithmetic is faster on GPUs with fast `Float16` or `BFloat16` units, but on others it is no faster, or even slower because of the conversions between precisions. `Float16` and `BFloat16` move the same amount of data, so they differ only in how fast the GPU computes with them, and in accuracy: `BFloat16` has fewer digits but the range of `Float32`, which is why it is popular in machine learning. And when the kernel is small, the launch overhead and occupancy matter more than the precision.
 
 *3. This is the error of a single time step. Why would the error of a full simulation of thousands of steps be a bigger concern, especially with 16-bit storage?*
 

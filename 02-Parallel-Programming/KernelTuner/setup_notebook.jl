@@ -3,7 +3,7 @@
 using Pkg
 Pkg.activate(joinpath(@__DIR__))
 Pkg.add(name="KernelAbstractions", version="0.10")
-Pkg.add(["BenchmarkTools", "ProgressMeter", "Plots", "ColorTypes", "PythonCall", "JSON"])
+Pkg.add(["BenchmarkTools", "ProgressMeter", "Plots", "ColorTypes", "PythonCall", "JSON", "BFloat16s"])
 
 Pkg.add(url="https://github.com/fjwillemsen/GPUDiscovery.jl")
 # Pkg.develop(path="../../../../GPUDiscovery.jl")

@@ -3,7 +3,7 @@
 ## Solution
 
 ```julia
-storage(A) = KernelTuner.Tunable("storage_type", Dict(i => FLOAT_TYPES[i].(A) for i in storage_ids))
+storage(A) = KernelTuner.Tunable("storage_type", Dict(T => T.(A) for T in precisions))
 ```
 
 ```julia
@@ -15,7 +15,7 @@ fastest_accurate = argmin(r -> r["time"], filter(r -> r["error"] <= max_error, r
 ```
 
 **Explanation**
-1. `KernelTuner.Tunable(param, Dict(value => array))` lets Kernel Tuner pick the argument based on the value of a tunable parameter. `storage_ids` holds the positions in `FLOAT_TYPES = (Float16, BFloat16, Float32, Float64)` of the storage types that GPUDiscovery found to work on this GPU, e.g. `[1, 3, 4]` (`BFloat16` is only used for the arithmetic). For every configuration, Kernel Tuner passes the copy of the type at position `storage_type`, e.g. the `Float16` copy when it is 1. Positions are used because tunable parameters reach the kernel as `Val` arguments, which can hold numbers but not names. The kernel is generic, so the same code works with all array types.
+1. `KernelTuner.Tunable(param, Dict(value => array))` lets Kernel Tuner pick the argument based on the value of a tunable parameter. `precisions` holds the floating-point types that GPUDiscovery found to work on this GPU, e.g. `[Float16, BFloat16, Float32, Float64]`. For every configuration, Kernel Tuner passes the copy whose type is the value of `storage_type`, e.g. the `Float16` copy when it is `Float16`. The kernel is generic, so the same code works with all array types.
 2. `AccuracyObserver("RMSE")` compares the outputs to `answer` and adds the root-mean-square error to the results as `"error"`. Instead of `"RMSE"`, you can pass `"MAE"`, `"relative error"` or your own function `(answer, output) -> error`, e.g. `AccuracyObserver((answer, output) -> maximum(abs.(answer .- output)))` for the maximum error.
 3. First keep only the configurations whose error is within the tolerance, then take the one with the lowest time, just like `fastest_overall` but on the filtered results.
 

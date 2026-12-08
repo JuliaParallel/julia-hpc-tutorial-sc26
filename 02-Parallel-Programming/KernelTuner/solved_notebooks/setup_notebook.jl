@@ -3,9 +3,10 @@
 using Pkg
 Pkg.activate(joinpath(@__DIR__))
 Pkg.add(name="KernelAbstractions", version="0.10")
-Pkg.add(["BenchmarkTools", "ProgressMeter", "Plots", "ColorTypes", "PythonCall", "JSON", "BFloat16s"])
+Pkg.add(["BenchmarkTools", "ProgressMeter", "Plots", "ColorTypes", "PythonCall", "JSON"])
 
-Pkg.add(url="https://github.com/fjwillemsen/GPUDiscovery.jl")
+Pkg.add(name="GPUDiscovery", version="0.2.1")
+# Pkg.add(url="https://github.com/fjwillemsen/GPUDiscovery.jl")
 # Pkg.develop(path="../../../../GPUDiscovery.jl")
 
 # Detect the GPU and install the matching backend package (CUDA, AMDGPU, Metal or oneAPI) once.
@@ -14,11 +15,11 @@ using GPUDiscovery
 platform = detect()
 platform isa CPUPlatform && error(
     "No supported GPU detected: this tutorial needs an NVIDIA, AMD, Apple Silicon or Intel GPU. " *
-    "On a cluster, make sure this notebook runs on a GPU compute node.")
+        "On a cluster, make sure this notebook runs on a GPU compute node.")
 GPUDiscovery.installed(platform) || GPUDiscovery.install(platform)
 
-Pkg.add(name="KernelTuner", version="1.2")
-# Pkg.develop(path="../../../../KernelTuner.jl")
+# Pkg.add(name="KernelTuner", version="1.3")
+Pkg.develop(path="../../../../KernelTuner.jl")
 
 function is_system_dark_mode()
     if Sys.isapple()

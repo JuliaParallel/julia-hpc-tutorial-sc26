@@ -5,7 +5,7 @@ Pkg.activate(joinpath(@__DIR__))
 Pkg.add(name="KernelAbstractions", version="0.10")
 Pkg.add(["BenchmarkTools", "ProgressMeter", "Plots", "ColorTypes", "PythonCall", "JSON"])
 
-Pkg.add(name="GPUDiscovery", version="0.2.1")
+Pkg.add(name="GPUDiscovery", version="0.2.2")
 # Pkg.add(url="https://github.com/fjwillemsen/GPUDiscovery.jl")
 # Pkg.develop(path="../../../../GPUDiscovery.jl")
 
@@ -28,7 +28,6 @@ function is_system_dark_mode()
     elseif Sys.iswindows()
         # Checks Windows registry key for Dark Mode
         try
-            reg_val = read(global_theme_cmd, String)
             return occursin("0x1", read(`reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v AppsUseLightTheme`, String)) == false
         catch
             return false

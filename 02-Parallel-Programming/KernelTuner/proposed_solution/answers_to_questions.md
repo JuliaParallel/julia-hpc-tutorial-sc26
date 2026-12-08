@@ -133,3 +133,12 @@ The heatmap shows the time of each configuration (lower is better).
 *3. Why can configurations far above the front be discarded?*
 
 **Configurations above the front** are *dominated*: some configuration on the front is both faster and uses less energy, so there is no reason to prefer them, whatever your weighing of time and energy. Keep the noise in mind, though: configurations just above the front may be just as good within the measurement precision.
+
+*4. How would you add the mixed precision of Section 4.3 to this tuning? What would you have to change in the kernel, the verification, the metrics and the search space?*
+
+**Adding mixed precision.** It does not simply add on; each part of the tuning has to change:
+- *Kernel:* a tiled kernel with the type parameters of `gs_gpu_kernel_mixed!`, i.e. `gs_gpu_kernel_tiled!` with `::Val{STORAGE_TYPE}` and `::Val{COMPUTE_TYPE}` added, its private tiles allocated in the compute type (`@private T (Q + 2, P + 2)`) and the values converted to `T` before the arithmetic. The array arguments are selected by `storage_type` with `KernelTuner.Tunable`, as in Section 4.3.
+- *Verification:* with `answer` and `atol=1e-5`, every configuration with 16-bit storage or arithmetic fails. Instead, measure the error with an `AccuracyObserver` against a 64-bit reference, and filter the configurations on a maximum error afterwards.
+- *Metrics:* `GB/s` counts 4 bytes per value, which is wrong for 16-bit and 64-bit storage. It has to become a Julia function that uses the storage type, e.g. `p -> 4 * sizeof(p["storage_type"]) * grid_points / 1e9 / (p["time"] / 1e3)`.
+- *Objectives:* the error becomes a third objective next to time and energy. Either treat it as a constraint (only consider configurations within the tolerance, as in Section 4.3), or look for the Pareto front in three dimensions.
+- *Search space:* the combinations of storage and compute types multiply the 525 configurations by up to 16, to about 8400. Within 30 seconds, at about a second per configuration with energy measurements, the strategy would see well under 1% of them. Raise the time limit, fix the workgroup and tile sizes to a few good values from earlier, or leave out combinations that make little sense, such as computing in a lower precision than the data is stored in.

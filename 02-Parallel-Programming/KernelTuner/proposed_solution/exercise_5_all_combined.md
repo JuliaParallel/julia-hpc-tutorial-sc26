@@ -18,8 +18,7 @@ results_combined, env_combined = with_live_tuning_plot(cachefile_energy; plotter
         objective_higher_is_better=false,   # lower energy is better
         answer=answer,                      # verify the output (Section 4.1)
         atol=1e-5,
-        strategy=strategy,                  # the strategy and limit (Section 3.2)
-        strategy_options=strategy_options,
+        strategy="genetic_algorithm",
         metrics=metrics_combined,           # the metrics of Section 4.4, plus GFLOP/J
         cache=cachefile_energy,             # cache the results (Section 3.3)
     )

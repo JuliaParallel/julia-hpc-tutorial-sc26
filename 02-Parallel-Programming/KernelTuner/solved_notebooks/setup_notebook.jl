@@ -2,6 +2,8 @@
 
 using Pkg
 Pkg.activate(joinpath(@__DIR__))
+Pkg.Registry.update()
+
 Pkg.add(name="KernelAbstractions", version="0.10")
 Pkg.add(["BenchmarkTools", "ProgressMeter", "Plots", "ColorTypes", "PythonCall", "JSON"])
 
@@ -45,8 +47,6 @@ else
 end
 
 # Load required packages
-using JSON
-using PythonCall
 using Statistics
 using ProgressMeter
 using BenchmarkTools
@@ -62,34 +62,8 @@ else
     theme(:default)
 end
 
-# Define a lightweight text wrapper class to get live stdout to the cell
-sys = pyimport("sys")
-@pyexec """
-class JuliaTextStdout:
-    def __init__(self, jl_print):
-        self.jl_print = jl_print
-    def write(self, string):
-        if string:
-            self.jl_print(string)
-        return len(string)
-    def flush(self):
-        pass
-""" => JuliaTextStdout
-sys.stdout = JuliaTextStdout(print)
-
-# Define a function to get the source of a cell by tag
-function get_cell_by_tag(tag_name)
-    notebook = JSON.parsefile("kerneltuner.ipynb")
-    cell_idx = findfirst(notebook["cells"]) do cell
-        tags = get(get(cell, "metadata", Dict()), "tags", [])
-        return tag_name in tags
-    end
-    if isnothing(cell_idx)
-        error("No cell found with tag: $tag_name")
-    end
-    source = notebook["cells"][cell_idx]["source"]
-    return join(source)
-end
+# KernelTuner.jl shows what Kernel Tuner prints while it is tuning (`forward_python_output`), and provides
+# `get_cell_by_tag(tag)`, which returns the source code of the notebook cell with that tag.
 
 # The plotting helpers (`plot_tuning_heatmap`, `with_live_tuning_plot`, `plot_time_energy`, `pareto_front`, ...)
 # are part of KernelTuner.jl, and become available because Plots is loaded above.
